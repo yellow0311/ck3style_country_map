@@ -17,7 +17,7 @@ const chinaBoundaries = (() => {
   function load(id) {
     if (!bundles.has(id) || requested.has(id)) return;
     requested.add(id);
-    loadJson(`data/china-boundaries/${id}.json?v=enclaves`).then(register).catch(console.error);
+    loadJson(`data/china-boundaries/${id}.json?v=seams-v2`).then(register).catch(console.error);
   }
 
   function initialize(management) {

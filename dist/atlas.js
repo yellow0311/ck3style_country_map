@@ -1047,8 +1047,10 @@ function paintLabel(text,px,py,fontSize,color,alpha) {
   ctx.globalAlpha = 1;
 }
 
-function drawCapital({sx,sy,label,kind}) {
+function drawCapital({sx,sy,label,kind,muted}) {
+  const alpha = muted ? .28 : 1;
   ctx.save();
+  ctx.globalAlpha = alpha;
   ctx.translate(sx,sy);
   if (kind === 'seat') {
     ctx.fillStyle = '#f4ebd6';
@@ -1067,7 +1069,7 @@ function drawCapital({sx,sy,label,kind}) {
     ctx.fill(capitalStar);
   }
   ctx.restore();
-  if (label) paintLabel(label.text,label.x,label.y,label.size,kind === 'seat' ? '#403728' : capitalColor,1);
+  if (label) paintLabel(label.text,label.x,label.y,label.size,kind === 'seat' ? '#403728' : capitalColor,alpha);
 }
 
 function drawLabels(bounds,weights,now) {
@@ -1127,26 +1129,35 @@ function drawLabels(bounds,weights,now) {
     if (seatHost?.capital) provSeat = seatHost.capital;
   } else if (atlasCN && focusedProvince && chinaProvinceCapitals[focusedProvince.id]) {
     const [n,lon,lat] = chinaProvinceCapitals[focusedProvince.id];
-    const [px,py] = project(lon,lat);
-    provSeat = [n,px,py];
+    const capCity = layers[1].find(c => c.p === focusedProvince.id && c.n === n);
+    if (capCity) provSeat = [n,capCity.x,capCity.y];
+    else if (focusedProvince.id === '710000') {
+      const [px,py] = project(lon,lat);
+      provSeat = [n,px,py];
+    }
   }
   if (provSeat) {
     const [seatName,px,py] = provSeat;
     const [sx,sy] = screen(px,py);
     const overlapsNational = capitalMarkers.some(m => Math.hypot(m.sx-sx,m.sy-sy) < 12);
     if (!overlapsNational && sx >= 0 && sx <= width && sy >= 0 && sy <= height) {
-      const seatMarker = {sx,sy,kind:'seat'};
+      const seatMuted = Boolean(focusedCity);
+      const seatMarker = {sx,sy,kind:'seat',muted:seatMuted};
       capitalMarkers.push(seatMarker);
-      occupied.push([sx-6,sy-6,sx+6,sy+6]);
+      if (!seatMuted) occupied.push([sx-6,sy-6,sx+6,sy+6]);
       if (labels) {
         const size = width > 750 ? 12.5 : 11;
         ctx.font = '600 '+size+'px '+labelFamily;
         const margin = ctx.measureText(seatName).width/2+6;
         const labelX = clamp(sx,margin,width-margin);
-        for (const labelY of [sy-16,sy+16]) {
-          if (!reserveLabel(seatName,labelX,labelY,size)) continue;
-          seatMarker.label = {text:seatName,x:labelX,y:labelY,size};
-          break;
+        if (seatMuted) {
+          seatMarker.label = {text:seatName,x:labelX,y:sy-16,size};
+        } else {
+          for (const labelY of [sy-16,sy+16]) {
+            if (!reserveLabel(seatName,labelX,labelY,size)) continue;
+            seatMarker.label = {text:seatName,x:labelX,y:labelY,size};
+            break;
+          }
         }
       }
     }

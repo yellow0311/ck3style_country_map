@@ -88,12 +88,12 @@ SEATS = {
         '淮南西路': ('庐州', 117.283, 31.861),
         '江南东路': ('江宁府', 118.780, 32.042),
         '江南西路': ('洪州', 115.898, 28.675),
-        '荆湖北路': ('江陵府', 112.191, 30.350),
+        '荆湖北路': ('鄂州', 114.305, 30.545),
         '荆湖南路': ('潭州', 112.978, 28.198),
         '福建路': ('福州', 119.296, 26.075),
         '成都府路': ('成都府', 104.066, 30.659),
         '梓州路': ('梓州', 105.095, 31.095),
-        '利州路': ('兴元府', 107.036, 33.073),
+        '利州路': ('利州', 105.843, 32.435),
         '夔州路': ('夔州', 109.520, 31.020),
         '广南东路': ('广州', 113.256, 23.135),
         '广南西路': ('桂州', 110.290, 25.274),
@@ -111,7 +111,7 @@ SEATS = {
         '淮南西路': ('庐州', 117.283, 31.861),
         '江南东路': ('建康府', 118.780, 32.042),
         '江南西路': ('隆兴府', 115.898, 28.675),
-        '荆湖北路': ('江陵府', 112.191, 30.350),
+        '荆湖北路': ('鄂州', 114.305, 30.545),
         '荆湖南路': ('潭州', 112.978, 28.198),
         '京西南路': ('襄阳府', 112.144, 32.012),
         '福建路': ('福州', 119.296, 26.075),
@@ -209,23 +209,40 @@ SEATS = {
 
 
 def main():
+    # Dynasties whose top-level seat is a Level-2 prefecture/city (not a Level-3 county)
+    level2_seat_dynasties = {'tang-741', 'song-1111', 'song-1208', 'yuan-1330', 'ming-1582', 'qing-1820'}
     for (ds, tier), mapping in SEATS.items():
         path = ROOT / f'dist/data/{ds}/admin-boundaries.json'
         if not path.exists():
             continue
         data = json.loads(path.read_text(encoding='utf-8'))
+        cities = data.get('city', [])
         matched = 0
+        snapped = 0
         for rec in data.get(tier, []):
             seat = mapping.get(rec['id']) or mapping.get(rec['n'])
             if seat:
                 name, lon, lat = seat
                 px, py = xy(lon, lat)
+                if ds in level2_seat_dynasties:
+                    # Snap to the polylabel geometric center of the matching Level-2 prefecture polygon
+                    peers = [c for c in cities if c.get('p') == rec['id'] and 'g' in c and not c.get('seat')]
+                    cand = next((c for c in peers if c['n'] == name), None)
+                    if cand is None:
+                        cand = next((c for c in peers if c['n'].startswith(name) or name.startswith(c['n'].rstrip('府州路军'))), None)
+                    if cand is None and peers:
+                        nearest = min(peers, key=lambda c: (c['x'] - px) ** 2 + (c['y'] - py) ** 2)
+                        if ((nearest['x'] - px) ** 2 + (nearest['y'] - py) ** 2) ** 0.5 < 18.0:
+                            cand = nearest
+                    if cand is not None:
+                        px, py = cand['x'], cand['y']
+                        snapped += 1
                 rec['capital'] = [name, px, py]
                 matched += 1
             else:
                 rec.pop('capital', None)
         path.write_text(json.dumps(data, ensure_ascii=False, separators=(',', ':')), encoding='utf-8')
-        print(f'{ds:12s} ({tier:8s}): added {matched:2d}/{len(data.get(tier, [])):2d} seat capitals')
+        print(f'{ds:12s} ({tier:8s}): added {matched:2d}/{len(data.get(tier, [])):2d} seat capitals (snapped to L2 center: {snapped})')
 
 
 if __name__ == '__main__':
