@@ -121,7 +121,7 @@ def _absorb_enclaves(parent, zones, max_area=120.0):
     return zones
 
 
-def build_topology(provinces,routes,prefectures,state_shapes,route_shapes,prefecture_shapes):
+def build_topology(provinces,routes,prefectures,state_shapes,route_shapes,prefecture_shapes,complete_routes=None):
     states = project_partitions(state_shapes)
     outline = polygonal(union_all(list(states.values()),grid_size=GRID_SIZE))
     states = partition(outline,states,complete=True)
@@ -148,8 +148,11 @@ def build_topology(provinces,routes,prefectures,state_shapes,route_shapes,prefec
             if not records:
                 continue
             unmapped_seats = [Point(p['x'],p['y']) for p in route_prefs if p['id'] not in prefecture_polygons]
+            is_complete = (route_id in complete_routes) if complete_routes is not None else (len(unmapped_seats)==0)
             children = partition(route_shape,{p['id']:prefecture_polygons[p['id']] for p in records},
-                                 complete=(len(unmapped_seats)==0), unmapped_seats=unmapped_seats)
+                                 complete=is_complete, unmapped_seats=unmapped_seats)
+            if is_complete:
+                children = _absorb_enclaves(route_shape, children)
             linework['prefecture'][route_id] = encode_internal_edges(route_shape,children)
             for record in records:
                 if record['id'] in children:

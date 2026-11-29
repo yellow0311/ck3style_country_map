@@ -84,7 +84,7 @@ EXTRA_COMMANDERIES = [
     ('wei', '西域长史府', '于阗', '城邑', 79.914, 37.111, ['和田']),
     ('wu', '交州', '交趾郡', '郡', 105.834, 21.028, ['龙编', '河内']),
     ('wu', '交州', '九真郡', '郡', 105.780, 19.810, ['胥浦']),
-    ('wu', '交州', '日南郡', '郡', 107.180, 16.750, ['西卷']),
+    ('wu', '交州', '日南郡', '郡', 106.450, 17.550, ['西卷']),
     ('wu', '交州', '珠崖郡', '郡', 110.350, 19.950, ['徐闻']),
     ('wu', '交州', '郁林郡', '郡', 109.600, 23.100, ['布山']),
 ]
@@ -187,7 +187,12 @@ def refine_sanguo_coasts(states, root, cache):
     modern, shore = coast_reference(root, cache)
     old = polygonal(union_all(list(states.values())))
     domain = old.buffer(.78)
-    coastal_band = shore.buffer(.86).intersection(box(107.65, 17.95, 124.2, 41.3)).intersection(domain)
+    # Only refine where modern China's coast exists (108.15E..124.15E, east of Beilun River
+    # and west of Yalu River) so we never carve vertical cliffs into Vietnam or Korea.
+    coastal_band = (shore.buffer(.86)
+                    .intersection(box(108.15, 17.95, 124.15, 41.3))
+                    .intersection(modern.buffer(.35))
+                    .intersection(domain))
     land = _clean_land(old.difference(coastal_band).union(modern.intersection(coastal_band)), min_area=.001)
     fragments = {k: [] for k in states}
     for part in polygons(land.difference(old)):
@@ -242,12 +247,16 @@ def extract_commandery_polygons(ccts_dir, seats, empire):
     owner = np.zeros(nearest.max() + 1, np.uint16)
     seeds = marked > 0
     owner[nearest[seeds]] = marked[seeds]
-    coverage = np.where(land & ((marked > 0) | ((labels == 0) & (distance < 14))), owner[nearest], 0)
+    # Dilate land generously so outer commanderies extend past the smoothed zoom-6 province outline;
+    # build_topology then clips them flush against route_shape with zero perimeter-ribbon slivers.
+    outer_pad = cv2.dilate(land.astype('uint8'), cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (81, 81))) > 0
+    coverage = np.where(outer_pad & ((marked > 0) | (distance < 48)), owner[nearest], 0)
 
     smoothed = smooth_raster_coverage(coverage, len(matched), tolerance=2.4)
     polys = {}
+    empire_pad = empire.buffer(.45)
     for seat, geom in zip(matched, smoothed):
-        poly = polygonal(transform(geom, lambda x, y: from_pixels(x, y, SANGUO_Z7), interleaved=False).intersection(empire))
+        poly = polygonal(transform(geom, lambda x, y: from_pixels(x, y, SANGUO_Z7), interleaved=False).intersection(empire_pad))
         if not poly.is_empty and poly.area > .005:
             polys[seat['id']] = poly
     return polys
@@ -286,7 +295,8 @@ def build_admin(ccts_dir, chgis, elevation_cache):
     seen = set()
     for attrs, pt in snapshot(chgis / 'dataverse-2970286.zip', YEAR):
         name = attrs['NAME_CH'].strip()
-        if not name or empire.distance(pt) > .35:
+        kind = attrs['TYPE_CH'].strip() or '郡'
+        if not name or kind in ('州', '都督') or empire.distance(pt) > .35:
             continue
         sk = min(states, key=lambda k: states[k].distance(pt))
         if (sk, name) in seen:
@@ -297,7 +307,7 @@ def build_admin(ccts_dir, chgis, elevation_cache):
         rid = min(cands, key=lambda item: item[1].distance(pt))[0]
         seats.append({
             'id': f'sanguo262-f-{attrs["SYS_ID"]}',
-            'n': name, 'type': attrs['TYPE_CH'].strip() or '郡',
+            'n': name, 'type': kind,
             'sk': sk, 'rid': rid, 'lon': pt.x, 'lat': pt.y, 'aliases': [],
         })
     for i, (sk, p_name, name, kind, lon, lat, aliases) in enumerate(EXTRA_COMMANDERIES):
@@ -314,18 +324,8 @@ def build_admin(ccts_dir, chgis, elevation_cache):
             'sk': sk, 'rid': rid, 'lon': lon, 'lat': lat, 'aliases': aliases,
         })
 
-    # Extract commandery polygons from zoom 7 + prefer CHGIS 262 vector polygons where available
+    # Extract commandery polygons consistently from CCTS ad0262 zoom 7 (avoid mixing offset CHGIS polygons)
     cmd_polys = extract_commandery_polygons(ccts_dir, seats, empire)
-    chgis_polys = {}
-    for attrs, area in snapshot(chgis / 'dataverse-2966510.zip', YEAR):
-        if attrs['TYPE_CH'] == '非政区国土':
-            continue
-        chgis_polys.setdefault(attrs['NAME_CH'].strip(), []).append(polygonal(area))
-    for s in seats:
-        if s['n'] in chgis_polys:
-            geom = polygonal(union_all(chgis_polys[s['n']], grid_size=.00001).intersection(route_shapes[s['rid']]))
-            if not geom.is_empty and geom.area > .01:
-                cmd_polys[s['id']] = geom
 
     city = []
     final_prefectures = {}
@@ -394,10 +394,13 @@ def build_admin(ccts_dir, chgis, elevation_cache):
             item['aliases'] = ['孙吴', '东吴']
         province.append(item)
 
+    xiyu_rid = route_id_by_key.get(('wei', '西域长史府'))
+    complete_routes = {rid for rid in route_shapes if rid != xiyu_rid}
     outline, linework = build_topology(
         province, route_records, city,
         {'sanguo262-p-' + k: g for k, g in states.items()},
         route_shapes, final_prefectures,
+        complete_routes=complete_routes,
     )
     return {'province': province, 'route': route_records, 'city': city, 'county': county,
             'outline': outline, 'linework': linework}, states

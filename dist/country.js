@@ -38,6 +38,20 @@ const atlasCountries = {
  }
 };
 const atlasPeriods = {
+  'han-140':{
+    name:'东汉',originalName:'东汉',year:140,
+    mapTitle:'东汉疆域图',
+    caption:'永和五年 · 140 年',notes:'han-140-data',volume:'二',
+    capitalLegend:'国家首都',
+    capitals:[{name:'洛阳',coordinates:[112.454,34.620]}],
+    west:62,north:57,lonScale:14,latScale:17,
+    viewWidth:1240,viewHeight:780,center:[620,360],
+    terrainGrid:{west:60,north:55,rate:30,cols:2550,rows:1350},
+    geometryVersion:'han140-v3',
+    levels:['州级','郡国及治所','县级治所'],
+    search:'搜索州、郡国或县',
+    terrainNote:'海拔采用现代测量。水系参照第二册图幅，部分河湖采用后世历史及现代地理资料。'
+  },
   'sanguo-262':{
     name:'三国时期',originalName:'三国时期',year:262,
     mapTitle:'三国时期局势图',
@@ -51,7 +65,7 @@ const atlasPeriods = {
     west:62,north:57,lonScale:14,latScale:17,
     viewWidth:1240,viewHeight:780,center:[620,360],
     terrainGrid:{west:60,north:55,rate:30,cols:2550,rows:1350},
-    routeTier:true,geometryVersion:'sanguo262-v3',
+    routeTier:true,geometryVersion:'sanguo262-v5',
     levels:['政权','州级','郡国及治所','县级治所'],
     search:'搜索政权、州、郡国或县',
     terrainNote:'海拔采用现代测量。水系参照第三册图幅，部分河湖采用后世历史及现代地理资料。'
