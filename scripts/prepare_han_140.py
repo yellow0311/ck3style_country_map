@@ -236,7 +236,7 @@ def build_admin(ccts_dir, chgis, elevation_cache):
     for (key, name, kind, pages, _), color in zip(PROVINCES, colors):
         pid = 'han140-p-' + key
         desc = PROVINCE_NOTES.get(key, f'东汉永和五年（140 年）{name}辖区，依《中国历史地图集》第二册配准复原。')
-        item = area_record(pid, name, kind, prov_map[key], color=color, sourcePage=pages, description=desc)
+        item = area_record(pid, name, kind, prov_map[key], nation=pid, color=color, sourcePage=pages, description=desc)
         update_polygon(item, proj_provs[key])
         if key in PROVINCE_ANCHORS:
             pt = Point(PROVINCE_ANCHORS[key])
@@ -305,7 +305,7 @@ def build_admin(ccts_dir, chgis, elevation_cache):
         if s['n'] == '河南尹':
             sx, sy = xy(112.45, 34.95)
         rec = {
-            'id': s['id'], 'n': s['n'], 'type': s['type'], 'p': pid,
+            'id': s['id'], 'n': s['n'], 'type': s['type'], 'p': pid, 'nation': pid,
             'x': round(sx, 3), 'y': round(sy, 3), 'sourcePage': page_by_key[s['pk']],
         }
         if s['aliases']:
@@ -338,7 +338,8 @@ def build_admin(ccts_dir, chgis, elevation_cache):
         cx, cy = xy(pt.x, pt.y)
         county.append({
             'id': f'han140-c-{attrs["SYS_ID"]}', 'n': name, 'type': kind, 'seat': True,
-            'x': round(cx, 3), 'y': round(cy, 3), 'p': pid, 'sourcePage': page_by_key[pk],
+            'x': round(cx, 3), 'y': round(cy, 3), 'p': pid, 'nation': 'han140-p-' + pk,
+            'sourcePage': page_by_key[pk],
         })
 
     outline = encode_area(proj_outline)

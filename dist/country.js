@@ -47,7 +47,7 @@ const atlasPeriods = {
     west:62,north:57,lonScale:14,latScale:17,
     viewWidth:1240,viewHeight:780,center:[620,360],
     terrainGrid:{west:60,north:55,rate:30,cols:2550,rows:1350},
-    geometryVersion:'han140-v5',
+    geometryVersion:'han140-v6',
     levels:['州级','郡国','县级治所'],
     search:'搜索州、郡国或县',
     terrainNote:'海拔采用现代测量。水系参照第二册图幅，部分河湖采用后世历史及现代地理资料。'
