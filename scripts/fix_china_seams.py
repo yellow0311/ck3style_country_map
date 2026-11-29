@@ -36,10 +36,20 @@ def decode_geom(encoded):
     return polygonal(union_all(polys, grid_size=GRID)) if polys else Polygon()
 
 
+def _strip_seam_holes(geom, min_hole_area=2.0):
+    """Drop microscopic seam slits created when unioning adjacent children while keeping real enclaves."""
+    cleaned = []
+    for p in polygons(geom):
+        kept_holes = [r for r in p.interiors if Polygon(r).area >= min_hole_area]
+        cleaned.append(Polygon(p.exterior, kept_holes))
+    return polygonal(union_all(cleaned, grid_size=GRID)) if cleaned else geom
+
+
 def rebuild_parent(orig_geom, child_geoms, other_geoms_union=None):
     merged = polygonal(union_all(child_geoms, grid_size=GRID))
     if merged.is_empty:
         return orig_geom
+    merged = _strip_seam_holes(merged)
     # Keep only genuinely unmapped large islands/territories (area >= 8) that aren't claimed by peers
     extras = []
     diff = polygonal(orig_geom.difference(merged.buffer(0.35)))
@@ -48,7 +58,7 @@ def rebuild_parent(orig_geom, child_geoms, other_geoms_union=None):
             if other_geoms_union is None or part.difference(other_geoms_union).area > part.area * 0.5:
                 extras.append(part)
     if extras:
-        merged = polygonal(union_all([merged, *extras], grid_size=GRID))
+        merged = _strip_seam_holes(polygonal(union_all([merged, *extras], grid_size=GRID)))
     return polygonal(set_precision(merged, GRID))
 
 

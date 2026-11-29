@@ -1913,7 +1913,7 @@ function registerUSLocalities(entries) {
     records.set(id,region);
   }
 }
-const boundaryVersion = atlasHistory?.geometryVersion || (atlasCN ? 'dissolved-rings' : atlasUS ? 'localities' : '');
+const boundaryVersion = atlasCountry.geometryVersion || (atlasCN ? 'dissolved-rings' : atlasUS ? 'localities' : '');
 Promise.all([loadJson(atlasData('admin-boundaries.json')+(boundaryVersion ? '?v='+boundaryVersion : '')),!atlasCN ? {} : loadJson('data/townships.json').catch(error => {
   console.error(error);
   return {};

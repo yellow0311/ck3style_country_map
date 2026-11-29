@@ -33,7 +33,7 @@ const atlasCountries = {
   name:'中国',originalName:'China',shortName:'China', west:73, north:54, lonScale:14, latScale:17,
   capital:{name:'北京市',coordinates:[116.4074,39.9042]},
   viewWidth:890, viewHeight:635, center:[420,305],
-  geometryVersion:'cn-seams-v2',
+  geometryVersion:'cn-seams-v3',
   levels:['省级','地级','县级'],
   search:'搜索省、市、区县'
  }
