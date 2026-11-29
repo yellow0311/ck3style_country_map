@@ -363,11 +363,20 @@ function metricLegend(key) {
   return legend;
 }
 function administrativeLegend() {
-  if (atlasHistory) return '<div class="legendrow"><i class="line"></i>'+levelNames[0]+'</div>'+
-    (routeTier ? '<div class="legendrow"><i class="line route"></i>路界（部分为概略线）</div>' : '')+
-    '<div class="legendrow"><i class="line city"></i>'+levelNames[prefectureLayer]+'</div>'+
-    swatch('县及同级政区治所','#784b31')+
-    '<p><a href="'+atlasNotes(atlasCountry.notes)+'">图册与数据来源 ↗</a></p>';
+  if (atlasHistory) {
+    const prefSeatLabel = atlasHistory.levels?.[0] === '郡级'
+      ? '郡治'
+      : (levelNames[prefectureLayer] || '府州').replace(/及治所$|级$/,'')+'治所';
+    const prefIcon = '<svg class="seat-key" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="5" fill="#f4ebd6" stroke="#6b3120" stroke-width="1.6"/><circle cx="8" cy="8" r="2" fill="#6b3120"/></svg>';
+    const countyIcon = '<svg class="seat-key" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="3" fill="#784b31" stroke="#f4ebd6" stroke-width="1.3"/></svg>';
+    return '<div class="legendrow"><i class="line"></i>'+levelNames[0]+'</div>'+
+      (routeTier ? '<div class="legendrow"><i class="line route"></i>路界（部分为概略线）</div>' : '')+
+      (levelNames[prefectureLayer] && atlasHistory.levels?.[0] !== '郡级'
+        ? '<div class="legendrow"><i class="line city"></i>'+levelNames[prefectureLayer]+'</div>' : '')+
+      '<div class="legendrow">'+prefIcon+prefSeatLabel+'</div>'+
+      '<div class="legendrow">'+countyIcon+'县及同级政区治所</div>'+
+      '<p><a href="'+atlasNotes(atlasCountry.notes)+'">图册与数据来源 ↗</a></p>';
+  }
   const township = townshipGroups.get(focusedCity?.id);
   const local = districtLevelNames[focusedProvince?.id];
   if (atlasFR) return ['大区边界','省界','行政专区边界'].map((label,i) =>
@@ -1112,19 +1121,40 @@ function drawLabels(bounds,weights,now) {
     ctx.globalAlpha = 1;
   }
   if (atlasHistory && mode > 0 && (focusedProvince || zoom >= 2.5)) {
+    const visibleSeats = [];
     for (const region of layers[mode]) {
       if (!region.seat || !isFocused(region) || (focusedCity && region.p !== focusedCity.id) ||
           (focusedRoute && routeOf(region) !== focusedRoute)) continue;
       const [sx,sy] = screen(region.x,region.y);
       if (sx < 0 || sx > width || sy < 0 || sy > height) continue;
+      visibleSeats.push({region,sx,sy});
+    }
+    visibleSeats.sort((a,b) => (a.region.prefSeat ? 1 : 0) - (b.region.prefSeat ? 1 : 0));
+    for (const {region,sx,sy} of visibleSeats) {
       const active = region === selected || region === hovered;
-      ctx.beginPath();
-      ctx.arc(sx,sy,active ? 4.5 : 2.6,0,Math.PI*2);
-      ctx.fillStyle = active ? '#883d29' : '#784b31';
-      ctx.strokeStyle = '#f4ebd6';
-      ctx.lineWidth = 1.25;
-      ctx.fill();
-      ctx.stroke();
+      if (region.prefSeat) {
+        const outer = active ? 6.2 : 4.7;
+        const inner = active ? 2.4 : 1.85;
+        ctx.beginPath();
+        ctx.arc(sx,sy,outer,0,Math.PI*2);
+        ctx.fillStyle = '#f4ebd6';
+        ctx.strokeStyle = active ? '#883d29' : '#6b3120';
+        ctx.lineWidth = active ? 1.8 : 1.45;
+        ctx.fill();
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(sx,sy,inner,0,Math.PI*2);
+        ctx.fillStyle = active ? '#883d29' : '#6b3120';
+        ctx.fill();
+      } else {
+        ctx.beginPath();
+        ctx.arc(sx,sy,active ? 4.2 : 2.3,0,Math.PI*2);
+        ctx.fillStyle = active ? '#883d29' : '#784b31';
+        ctx.strokeStyle = '#f4ebd6';
+        ctx.lineWidth = 1.2;
+        ctx.fill();
+        ctx.stroke();
+      }
       historicalSeatHitboxes.push({region,sx,sy});
     }
   }
@@ -1159,10 +1189,10 @@ function drawLabels(bounds,weights,now) {
     if (capitalMarkers.some(marker => text === marker.label?.text)) return;
     const provinceOverview = chinaOverview && i === 0;
     const provinceSize = provinceOverview && width < 1000 ? (width > 750 ? 13 : 11) : width > 750 ? 16 : 11;
-    const size = i === 0 ? provinceSize : 12;
+    const size = i === 0 ? provinceSize : (region.prefSeat ? 12.5 : 12);
     const direction = sarLabelDirections[region.id] || 0;
     let offset = direction*sarLabelOffset;
-    let lift = region.b ? 0 : 12;
+    let lift = region.b ? 0 : (region.prefSeat ? 14 : 11);
     if (direction && provinceOverview) {
       const separation = 1-smooth(2,5,zoom);
       ctx.font = '600 '+size+'px '+labelFamily;
@@ -1213,7 +1243,8 @@ function drawLabels(bounds,weights,now) {
   for (const region of directCounties) {
     if (region !== selected) addRegionLabel(region);
   }
-  for (const {region} of historicalSeatHitboxes) addRegionLabel(region);
+  for (const {region} of historicalSeatHitboxes) if (region.prefSeat) addRegionLabel(region);
+  for (const {region} of historicalSeatHitboxes) if (!region.prefSeat) addRegionLabel(region);
   for (let i=countyLayer; i>=0; i--) {
     if (i === 0) {
       layers[0].filter(region => region !== priorityRegion && sarLabelDirections[region.id]).forEach(addRegionLabel);
@@ -1511,7 +1542,7 @@ function select(region) {
   };
   if (atlasHistory) {
     byId('crumb').textContent = [...parents,region.type || levelNames[region.layer]].join(' / ');
-    byId('detailText').textContent = [atlasCountry.caption, region.seat ? '治所点位' : '辖区范围',
+    byId('detailText').textContent = [atlasCountry.caption, region.seatOf ? region.seatOf+'治所' : (region.seat ? '治所点位' : '辖区范围'),
       region.description,region.sourcePage ? '《中国历史地图集》第'+atlasHistory.volume+'册，第 '+region.sourcePage+' 页' : null].filter(Boolean).join('\n');
     addSources([[atlasHistory.name+'图册与数据说明',atlasNotes(atlasCountry.notes)]]);
     if (region.source) addSources([['治所考证',region.source]]);

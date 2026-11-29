@@ -147,3 +147,4 @@ aside{scrollbar-width:thin;scrollbar-color:#756c52 #27342e}
 }
 .line.modern-border{border-top:1px dashed #b5c1c6}
 .capital-key{width:31px;flex:none;text-align:center;font-style:normal;font-size:15px;line-height:1;color:#e5bc84}
+.seat-key{width:31px;height:16px;flex:none;display:block}

@@ -68,8 +68,8 @@ def partition(parent,candidates,complete,unmapped_seats=()):
 def update_polygon(record,geometry):
     record['b'] = [round(value,3) for value in geometry.bounds]
     record['g'] = encode_area(geometry)
-    if not record.get('seat') and not geometry.covers(Point(record['x'],record['y'])):
-        center = polylabel(max(polygons(geometry),key=lambda part:part.area),tolerance=.4)
+    if not record.get('seat') and not record.get('pinned'):
+        center = polylabel(max(polygons(geometry),key=lambda part:part.area),tolerance=.3)
         record['x'],record['y'] = round(center.x,3),round(center.y,3)
 
 
