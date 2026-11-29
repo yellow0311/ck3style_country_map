@@ -379,7 +379,7 @@ function metricLegend(key) {
 function administrativeLegend() {
   const provCapIcon = '<svg class="seat-key" viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="3" width="10" height="10" fill="#f4ebd6" stroke="#594230" stroke-width="1.6"/><rect x="5.8" y="5.8" width="4.4" height="4.4" fill="#594230"/></svg>';
   if (atlasHistory) {
-    const provSeatLabel = historyParam === 'han-140' || historyParam === 'sanguo-262' ? '州治'
+    const provSeatLabel = historyParam === 'han-140' || historyParam === 'sanguo-262' || historyParam === 'qiwei-497' ? '州治'
       : historyParam === 'tang-741' ? '道治'
       : historyParam === 'song-1111' ? '路道治所'
       : historyParam === 'song-1208' ? '路治'
@@ -997,7 +997,7 @@ function drawBoundaries(bounds,scale,weights) {
 }
 function drawWater(bounds,scale) {
   const elevation = theme === 'terrain';
-  const baseRank = elevation ? (historyParam === 'song-1208' || historyParam === 'song-1111' || historyParam === 'tang-741' || historyParam === 'sui-612' || historyParam === 'sanguo-262' || historyParam === 'han-140' ? 4.5 : 6) : 4;
+  const baseRank = elevation ? (historyParam === 'song-1208' || historyParam === 'song-1111' || historyParam === 'tang-741' || historyParam === 'sui-612' || historyParam === 'qiwei-497' || historyParam === 'sanguo-262' || historyParam === 'han-140' ? 4.5 : 6) : 4;
   const maxRank = Math.min(10,baseRank+Math.log2(Math.max(1,zoom))*1.4);
   ctx.fillStyle = elevation ? cssColor(elevationWater) : '#a7c0c0';
   ctx.strokeStyle = elevation ? '#6c98a5' : '#89a9ae';
