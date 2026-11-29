@@ -47,7 +47,7 @@ const atlasPeriods = {
     west:62,north:57,lonScale:14,latScale:17,
     viewWidth:1240,viewHeight:780,center:[620,360],
     terrainGrid:{west:60,north:55,rate:30,cols:2550,rows:1350},
-    geometryVersion:'han140-v6',
+    geometryVersion:'han140-v7',
     levels:['州级','郡国','县级治所'],
     search:'搜索州、郡国或县',
     terrainNote:'海拔采用现代测量。水系参照第二册图幅，部分河湖采用后世历史及现代地理资料。'
@@ -65,7 +65,7 @@ const atlasPeriods = {
     west:62,north:57,lonScale:14,latScale:17,
     viewWidth:1240,viewHeight:780,center:[620,360],
     terrainGrid:{west:60,north:55,rate:30,cols:2550,rows:1350},
-    routeTier:true,geometryVersion:'sanguo262-v7',
+    routeTier:true,geometryVersion:'sanguo262-v8',
     levels:['政权','州级','郡国','县级治所'],
     search:'搜索政权、州、郡国或县',
     terrainNote:'海拔采用现代测量。水系参照第三册图幅，部分河湖采用后世历史及现代地理资料。'
@@ -89,7 +89,7 @@ const atlasPeriods = {
     west:62,north:57,lonScale:14,latScale:17,
     viewWidth:1380,viewHeight:860,center:[565,315],
     terrainGrid:{west:45,north:62,rate:30,cols:3150,rows:1560},
-    geometryVersion:'tang741-v10',
+    geometryVersion:'tang741-v11',
     outlineFades:[[129,48.5,56.5,.45]],
     levels:['道及辖区','府州','县级治所'],
     search:'搜索道、都护府、府州或县',
@@ -113,7 +113,7 @@ const atlasPeriods = {
     west:62,north:57,lonScale:14,latScale:17,
     viewWidth:1460,viewHeight:885,center:[512,305],
     terrainGrid:{west:45,north:62,rate:30,cols:3150,rows:1560},
-    routeTier:true,geometryVersion:'song1111-v3',
+    routeTier:true,geometryVersion:'song1111-v4',
     levels:['政权与诸部','路道级','府州','县级治所'],
     search:'搜索政权、路、道、府、州、县或治所',
     extentNote:'吐蕃诸部、黄头回纥与黠戛斯依 1111 年全图描绘概略范围。',
@@ -135,14 +135,14 @@ const atlasPeriods = {
     west:62,north:57,lonScale:14,latScale:17,
     viewWidth:1460,viewHeight:845,center:[512,325],
     terrainGrid:{west:45,north:60,rate:30,cols:3150,rows:1500},
-    routeTier:true,geometryVersion:'song-refined-v6',
+    routeTier:true,geometryVersion:'song-refined-v7',
     levels:['政权与诸部','路级','府州','县级治所'],
     search:'搜索政权、路、府、州、县或治所',
     extentNote:'大蒙古国与吐蕃等部依 1208 年全图描绘概略范围。',
     terrainNote:'海拔采用现代测量。水系参照第六册图幅，部分河湖采用后世历史及现代地理资料。'
   },
   'yuan-1330':{
-    name:'元朝',originalName:'元朝',year:1330,caption:'至顺元年 · 1330 年',notes:'yuan-1330-data',volume:'七',geometryVersion:'yuan1330-v2',
+    name:'元朝',originalName:'元朝',year:1330,caption:'至顺元年 · 1330 年',notes:'yuan-1330-data',volume:'七',geometryVersion:'yuan1330-v3',
     capital:{name:'大都',coordinates:[116.399,39.917]},
     west:62,north:57,lonScale:14,latScale:17,
     viewWidth:1160,viewHeight:1050,center:[665,190],
@@ -154,7 +154,7 @@ const atlasPeriods = {
     terrainNote:'海拔采用现代测量。水系参照元代图册和历史资料，北部部分水系采用现代地形资料。'
   },
   'ming-1582':{
-    name:'明朝',originalName:'明朝',year:1582,caption:'万历十年 · 1582 年',notes:'ming-1582-data',volume:'七',geometryVersion:'seams-3',
+    name:'明朝',originalName:'明朝',year:1582,caption:'万历十年 · 1582 年',notes:'ming-1582-data',volume:'七',geometryVersion:'seams-4',
     capital:{name:'京师',coordinates:[116.397,39.918]},
     west:62,north:57,lonScale:14,latScale:17,
     viewWidth:1150,viewHeight:772,center:[716,331],
@@ -164,7 +164,7 @@ const atlasPeriods = {
     frontierLegend:'东北女真诸部活动与羁縻范围（概略）'
   },
   'qing-1820':{
-    name:'清朝',originalName:'清朝',year:1820,caption:'嘉庆二十五年 · 1820 年',notes:'qing-1820-data',volume:'八',geometryVersion:'qing1820-v2',
+    name:'清朝',originalName:'清朝',year:1820,caption:'嘉庆二十五年 · 1820 年',notes:'qing-1820-data',volume:'八',geometryVersion:'qing1820-v3',
     capital:{name:'京师',coordinates:[116.397,39.918]},
     west:62,north:57,lonScale:14,latScale:17,
     viewWidth:1190,viewHeight:720,center:[630,342],

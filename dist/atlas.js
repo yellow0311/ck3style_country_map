@@ -59,6 +59,20 @@ const districtLevelNames = atlasUS || atlasJP || atlasFR ? {} : atlasUK ? {
   '810000':'区级', '820000':'分区'
 };
 const sarLabelDirections = {'810000':1,'820000':-1};
+const chinaProvinceCapitals = {
+  '110000':['北京市',116.4074,39.9042],'120000':['天津市',117.2010,39.0842],'130000':['石家庄市',114.5149,38.0428],
+  '140000':['太原市',112.5489,37.8706],'150000':['呼和浩特市',111.7492,40.8426],'210000':['沈阳市',123.4315,41.8057],
+  '220000':['长春市',125.3235,43.8171],'230000':['哈尔滨市',126.5350,45.8038],'310000':['上海市',121.4737,31.2304],
+  '320000':['南京市',118.7969,32.0603],'330000':['杭州市',120.1551,30.2741],'340000':['合肥市',117.2272,31.8206],
+  '350000':['福州市',119.2965,26.0745],'360000':['南昌市',115.8582,28.6829],'370000':['济南市',117.1205,36.6510],
+  '410000':['郑州市',113.6254,34.7466],'420000':['武汉市',114.3054,30.5931],'430000':['长沙市',112.9388,28.2282],
+  '440000':['广州市',113.2644,23.1291],'450000':['南宁市',108.3665,22.8170],'460000':['海口市',110.1983,20.0440],
+  '500000':['重庆市',106.5516,29.5630],'510000':['成都市',104.0668,30.5728],'520000':['贵阳市',106.6302,26.6477],
+  '530000':['昆明市',102.8329,24.8801],'540000':['拉萨市',91.1721,29.6535],'610000':['西安市',108.9398,34.3416],
+  '620000':['兰州市',103.8343,36.0611],'630000':['西宁市',101.7782,36.6171],'640000':['银川市',106.2309,38.4872],
+  '650000':['乌鲁木齐市',87.6168,43.8256],'710000':['台北市',121.5654,25.0330],'810000':['香港',114.1694,22.3193],
+  '820000':['澳门',113.5439,22.1987]
+};
 const tooltip = byId('tooltip');
 const number = new Intl.NumberFormat(atlasLocale,{maximumFractionDigits:atlasJP ? 4 : 3});
 const transportLayers = {railway:railwayLayer,airports:airportLayer,roads:roadLayer,...(atlasUS ? {parks:parkLayer} : {})};
@@ -363,7 +377,14 @@ function metricLegend(key) {
   return legend;
 }
 function administrativeLegend() {
+  const provCapIcon = '<svg class="seat-key" viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="3" width="10" height="10" fill="#f4ebd6" stroke="#594230" stroke-width="1.6"/><rect x="5.8" y="5.8" width="4.4" height="4.4" fill="#594230"/></svg>';
   if (atlasHistory) {
+    const provSeatLabel = historyParam === 'han-140' || historyParam === 'sanguo-262' ? '州治'
+      : historyParam === 'tang-741' ? '道治'
+      : historyParam === 'song-1111' ? '路道治所'
+      : historyParam === 'song-1208' ? '路治'
+      : historyParam === 'sui-612' ? ''
+      : '省治';
     const prefSeatLabel = atlasHistory.levels?.[0] === '郡级'
       ? '郡治'
       : (levelNames[prefectureLayer] || '府州').replace(/及治所$|级$/,'')+'治所';
@@ -373,6 +394,7 @@ function administrativeLegend() {
       (routeTier ? '<div class="legendrow"><i class="line route"></i>路界（部分为概略线）</div>' : '')+
       (levelNames[prefectureLayer] && atlasHistory.levels?.[0] !== '郡级'
         ? '<div class="legendrow"><i class="line city"></i>'+levelNames[prefectureLayer]+'</div>' : '')+
+      (provSeatLabel ? '<div class="legendrow">'+provCapIcon+provSeatLabel+'</div>' : '')+
       '<div class="legendrow">'+prefIcon+prefSeatLabel+'</div>'+
       '<div class="legendrow">'+countyIcon+'县及同级政区治所</div>'+
       '<p><a href="'+atlasNotes(atlasCountry.notes)+'">图册与数据来源 ↗</a></p>';
@@ -388,6 +410,7 @@ function administrativeLegend() {
   const labels = atlasUK ? ['组成国边界','英格兰大区边界',ui('{area}边界',{area:ui(local || levelNames[2])})] :
     ['省级政区','地级政区',township ? township.label+'边界' : local ? local+'边界' : '县级政区'];
   let legend = labels.map((name,i) => '<div class="legendrow"><i class="line '+['','city','county'][i]+'"></i>'+name+'</div>').join('');
+  if (atlasCN) legend += '<div class="legendrow">'+provCapIcon+'省会／首府</div>';
   const direct = mode > 0 ? directCounties.filter(isFocused) : [];
   if (direct.length) {
     legend += '<div class="legendrow"><i class="line county"></i>省／自治区直辖县级政区</div>';
@@ -1024,17 +1047,27 @@ function paintLabel(text,px,py,fontSize,color,alpha) {
   ctx.globalAlpha = 1;
 }
 
-function drawCapital({sx,sy,label}) {
+function drawCapital({sx,sy,label,kind}) {
   ctx.save();
   ctx.translate(sx,sy);
-  ctx.strokeStyle = '#f7edd7';
-  ctx.fillStyle = capitalColor;
-  ctx.lineJoin = 'round';
-  ctx.lineWidth = 2.6;
-  ctx.stroke(capitalStar);
-  ctx.fill(capitalStar);
+  if (kind === 'seat') {
+    ctx.fillStyle = '#f4ebd6';
+    ctx.strokeStyle = '#594230';
+    ctx.lineWidth = 1.7;
+    ctx.fillRect(-5,-5,10,10);
+    ctx.strokeRect(-5,-5,10,10);
+    ctx.fillStyle = '#594230';
+    ctx.fillRect(-2.2,-2.2,4.4,4.4);
+  } else {
+    ctx.strokeStyle = '#f7edd7';
+    ctx.fillStyle = capitalColor;
+    ctx.lineJoin = 'round';
+    ctx.lineWidth = 2.6;
+    ctx.stroke(capitalStar);
+    ctx.fill(capitalStar);
+  }
   ctx.restore();
-  if (label) paintLabel(label.text,label.x,label.y,label.size,capitalColor,1);
+  if (label) paintLabel(label.text,label.x,label.y,label.size,kind === 'seat' ? '#403728' : capitalColor,1);
 }
 
 function drawLabels(bounds,weights,now) {
@@ -1082,6 +1115,37 @@ function drawLabels(bounds,weights,now) {
         for (const labelY of [sy-17,sy+17]) {
           if (!reserveLabel(text,labelX,labelY,size)) continue;
           capitalMarker.label = {text,x:labelX,y:labelY,size};
+          break;
+        }
+      }
+    }
+  }
+  // Show provincial/state seat (州治/道治/路治/省治/省会) when focused into a province or route
+  let provSeat = null;
+  if (atlasHistory) {
+    const seatHost = routeTier ? focusedRoute : focusedProvince;
+    if (seatHost?.capital) provSeat = seatHost.capital;
+  } else if (atlasCN && focusedProvince && chinaProvinceCapitals[focusedProvince.id]) {
+    const [n,lon,lat] = chinaProvinceCapitals[focusedProvince.id];
+    const [px,py] = project(lon,lat);
+    provSeat = [n,px,py];
+  }
+  if (provSeat) {
+    const [seatName,px,py] = provSeat;
+    const [sx,sy] = screen(px,py);
+    const overlapsNational = capitalMarkers.some(m => Math.hypot(m.sx-sx,m.sy-sy) < 12);
+    if (!overlapsNational && sx >= 0 && sx <= width && sy >= 0 && sy <= height) {
+      const seatMarker = {sx,sy,kind:'seat'};
+      capitalMarkers.push(seatMarker);
+      occupied.push([sx-6,sy-6,sx+6,sy+6]);
+      if (labels) {
+        const size = width > 750 ? 12.5 : 11;
+        ctx.font = '600 '+size+'px '+labelFamily;
+        const margin = ctx.measureText(seatName).width/2+6;
+        const labelX = clamp(sx,margin,width-margin);
+        for (const labelY of [sy-16,sy+16]) {
+          if (!reserveLabel(seatName,labelX,labelY,size)) continue;
+          seatMarker.label = {text:seatName,x:labelX,y:labelY,size};
           break;
         }
       }
