@@ -71,6 +71,37 @@ const atlasPeriods = {
     search:'搜索政权、州、郡国或县',
     terrainNote:'海拔采用现代测量。水系参照第三册图幅，部分河湖采用后世历史及现代地理资料。'
   },
+  'jin-281':{
+    name:'西晋',originalName:'西晋',year:281,
+    mapTitle:'西晋行政区划图',
+    caption:'太康二年 · 281 年',notes:'jin-281-data',volume:'三',
+    capitalLegend:'国家首都',
+    capitals:[{name:'洛阳',coordinates:[112.454,34.620]}],
+    west:62,north:57,lonScale:14,latScale:17,
+    viewWidth:1240,viewHeight:780,center:[620,360],
+    terrainGrid:{west:60,north:55,rate:30,cols:2550,rows:1350},
+    geometryVersion:'jin281-v1',
+    levels:['州级','郡国','县级治所'],
+    search:'搜索州、郡国或县',
+    terrainNote:'海拔采用现代测量。水系参照第三册图幅，部分河湖采用后世历史及现代地理资料。'
+  },
+  'dongjin-382':{
+    name:'东晋十六国',originalName:'东晋十六国',year:382,
+    mapTitle:'东晋十六国时期局势图',
+    caption:'东晋太元七年 · 前秦建元十八年 · 382 年',notes:'dongjin-382-data',volume:'四',
+    capitalLegend:'都城',
+    capitals:[
+      {name:'长安',coordinates:[108.937,34.318]},
+      {name:'建康',coordinates:[118.780,32.042]}
+    ],
+    west:62,north:57,lonScale:14,latScale:17,
+    viewWidth:1420,viewHeight:880,center:[535,310],
+    terrainGrid:{west:45,north:62,rate:30,cols:3150,rows:1560},
+    routeTier:true,geometryVersion:'dongjin382-v1',
+    levels:['政权与诸部','州级','郡级','县级治所'],
+    search:'搜索政权、州、郡或县',
+    terrainNote:'海拔采用现代测量。水系参照第四册图幅，部分河湖采用后世历史及现代地理资料。'
+  },
   'qiwei-497':{
     name:'南北朝时期',originalName:'南北朝时期',year:497,
     mapTitle:'南北朝时期局势图',
