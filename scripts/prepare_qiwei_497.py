@@ -299,7 +299,7 @@ def build_admin(ccts_dir, chgis, elevation_cache):
             rec = area_record(
                 rid, pname, '镇' if pname.endswith('镇') else '州', geom,
                 p=nation, nation=nation, sourcePage=pages, color=color,
-                description=f'齐魏时期（497 年）{STATES[sk][0]}{pname}辖区，治{seat_name}。',
+                description=f'南北朝时期（497 年）{STATES[sk][0]}{pname}辖区，治{seat_name}。',
             )
             rec['capital'] = [seat_name, round(spx, 3), round(spy, 3)]
             route_records.append(rec)

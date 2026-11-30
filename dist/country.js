@@ -72,8 +72,8 @@ const atlasPeriods = {
     terrainNote:'海拔采用现代测量。水系参照第三册图幅，部分河湖采用后世历史及现代地理资料。'
   },
   'qiwei-497':{
-    name:'齐魏时期',originalName:'齐魏时期',year:497,
-    mapTitle:'齐魏时期局势图',
+    name:'南北朝时期',originalName:'南北朝时期',year:497,
+    mapTitle:'南北朝时期局势图',
     caption:'齐建武四年 · 魏太和二十一年 · 497 年',notes:'qiwei-497-data',volume:'四',
     capitalLegend:'都城',
     capitals:[
@@ -83,7 +83,7 @@ const atlasPeriods = {
     west:62,north:57,lonScale:14,latScale:17,
     viewWidth:1420,viewHeight:880,center:[535,310],
     terrainGrid:{west:45,north:62,rate:30,cols:3150,rows:1560},
-    routeTier:true,geometryVersion:'qiwei497-v3',
+    routeTier:true,geometryVersion:'qiwei497-v4',
     levels:['政权与诸部','州级','郡级','县级治所'],
     search:'搜索政权、州、郡或县',
     terrainNote:'海拔采用现代测量。水系参照第四册图幅，部分河湖采用后世历史及现代地理资料。'
