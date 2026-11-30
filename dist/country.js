@@ -39,6 +39,34 @@ const atlasCountries = {
  }
 };
 const atlasPeriods = {
+  'qin-210bc':{
+    name:'秦朝',originalName:'秦朝',year:-210,
+    mapTitle:'秦朝疆域图',
+    caption:'秦始皇三十七年 · 前 210 年',notes:'qin-210bc-data',volume:'二',
+    capitalLegend:'国家首都',
+    capitals:[{name:'咸阳',coordinates:[108.870,34.400]}],
+    west:62,north:57,lonScale:14,latScale:17,
+    viewWidth:1150,viewHeight:760,center:[665,365],
+    terrainGrid:{west:60,north:55,rate:30,cols:2550,rows:1350},
+    geometryVersion:'qin210bc-v1',
+    levels:['郡级','','县级治所'],
+    search:'搜索郡或县',
+    terrainNote:'海拔采用现代测量。水系参照第二册图幅，部分河湖采用后世历史及现代地理资料。'
+  },
+  'whan-7bc':{
+    name:'西汉',originalName:'西汉',year:-7,
+    mapTitle:'西汉疆域图',
+    caption:'绥和二年 · 前 7 年',notes:'whan-7bc-data',volume:'二',
+    capitalLegend:'国家首都',
+    capitals:[{name:'长安',coordinates:[108.937,34.318]}],
+    west:62,north:57,lonScale:14,latScale:17,
+    viewWidth:1240,viewHeight:780,center:[620,360],
+    terrainGrid:{west:60,north:55,rate:30,cols:2550,rows:1350},
+    geometryVersion:'whan7bc-v3',
+    levels:['州级','郡国','县级治所'],
+    search:'搜索刺史部、郡国或县',
+    terrainNote:'海拔采用现代测量。水系参照第二册图幅，部分河湖采用后世历史及现代地理资料。'
+  },
   'han-140':{
     name:'东汉',originalName:'东汉',year:140,
     mapTitle:'东汉疆域图',

@@ -18,6 +18,10 @@
 <p>中国主图的省、地两级边界按行政管理口径绘制。加格达奇、松岭两区地权属内蒙古，主图将两区随黑龙江省大兴安岭地区着色，进入大兴安岭地区后可点选两区。<a href="https://www.dxal.gov.cn/dxal/c100055/202510/c13_321398.shtml">大兴安岭地区行政公署规划说明</a></p>
 <h3>统计口径在缩放中保持可辨</h3>
 <p>GDP 与人口在全国总览按省级数值着色，切到全国地级视图使用统一的地级色阶。进入某个省份后，图例按省内已有数据分为最多五档，颜色越深表示数值越高。灰色表示缺少该项数据。点选地级行政区可查看当地的 GDP、常住人口和数据来源。</p>
+<h2 id="qin-210bc-data">秦朝 · 秦始皇三十七年（前 210 年）</h2>
+<p>疆域与郡界参照谭其骧主编《中国历史地图集》第二册《秦时期全图》（前 210 年）及中研院 CCTS 的前 210 年配准图层。全图忠实呈现秦代「郡—县二级制」，直接以内史及四十八郡与西南夷诸部（共 55 个顶层面状单元）展示，都城标注咸阳，支持郡级与县级治所两级下钻；县级治所采用 CHGIS V6 前 210 年有效记录，并标示各郡治所首县。<a href="https://gis.sinica.edu.tw/showwmts/index.php?layer=bc0210" target="_blank" rel="noopener">中研院 CCTS bc0210</a> · <a href="https://dataverse.harvard.edu/dataverse/chgis" target="_blank" rel="noopener">CHGIS V6</a></p>
+<h2 id="whan-7bc-data">西汉 · 绥和二年（前 7 年）</h2>
+<p>疆域、司隶部与十三刺史部及郡国界参照谭其骧主编《中国历史地图集》第二册《西汉时期全图》及中研院 CCTS 的前 7 年配准图层。全图以司隶部、豫、兖、青、徐、冀、幽、并、朔方、凉、益、荆、扬、交趾十三刺史部及西域都护府（治乌垒城）为顶层单元，都城标注长安，支持州级（含刺史部治）、郡国与县级治所三级下钻。郡国与县级治所采用 CHGIS V6 前 7 年有效记录，并据《汉书·地理志》补录三辅、朔方、辽东、乐浪、交趾及西域诸城。<a href="https://gis.sinica.edu.tw/showwmts/index.php?layer=bc0007" target="_blank" rel="noopener">中研院 CCTS bc0007</a> · <a href="https://dataverse.harvard.edu/dataverse/chgis" target="_blank" rel="noopener">CHGIS V6</a></p>
 <h2 id="han-140-data">东汉 · 永和五年（140 年）</h2>
 <p>疆域、十三州部与郡国界参照谭其骧主编《中国历史地图集》第二册《东汉时期全图》（顺帝永和五年）及中研院 CCTS 的 140 年配准图层。全图以司隶校尉部、豫、兖、徐、青、荆、扬、益、凉、并、冀、幽、交十三州部及西域长史府为省级单元，都城标注洛阳，支持州级、郡国及县级治所三级下钻。郡国与县级治所采用 CHGIS V6 的 140 年有效记录，并据《后汉书·郡国志》与图册补录三辅、边疆及西域诸城。<a href="https://gis.sinica.edu.tw/showwmts/index.php?l=ad0140&amp;s=ccts">中研院 140 年图层</a> · <a href="https://doi.org/10.7910/DVN/WW1PD6">CHGIS 府级治所</a> · <a href="https://doi.org/10.7910/DVN/Q9VOF5">CHGIS 县级治所</a></p>
 <h2 id="sanguo-262-data">三国时期 · 魏景元三年、汉景耀五年、吴永安五年（262 年）</h2>
@@ -136,6 +140,6 @@
 const params = new URLSearchParams(location.search);
 const country = params.get("country");
 const history = params.get("history");
-if (["han-140","sanguo-262","jin-281","dongjin-382","qiwei-497","sui-612","tang-741","song-1111","song-1208","yuan-1330","ming-1582","qing-1820"].includes(history)) document.getElementById("atlasBack").href = "./?history="+history;
+if (["qin-210bc","whan-7bc","han-140","sanguo-262","jin-281","dongjin-382","qiwei-497","sui-612","tang-741","song-1111","song-1208","yuan-1330","ming-1582","qing-1820"].includes(history)) document.getElementById("atlasBack").href = "./?history="+history;
 else if (["fr","jp","uk","us"].includes(country)) document.getElementById("atlasBack").href = "./?country="+country+"&lang=zh";
 </script></body></html>
