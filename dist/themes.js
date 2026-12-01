@@ -27,8 +27,8 @@ const themes = {
   ...(!atlasHistory ? {
   ...(atlasCN ? {food:chinaOnlyThemes.food} : {}),
   gdp:['经济总量','GDP','地区生产总值'],
-  population:['常住人口','POPULATION',atlasCN ? '年末常住人口' : atlasJP ? '日本人口普查' : atlasFR ? '法国基准人口' : '年中人口估计'],
-  ...(atlasJP || atlasFR ? {} : atlasUS ? {parks:['国家公园','NATIONAL PARKS','美国国家公园']} :
+  population:['常住人口','POPULATION',atlasCN ? '年末常住人口' : atlasJP ? '日本人口普查' : atlasFR ? '法国基准人口' : atlasDE ? '欧盟统计局常住人口' : '年中人口估计'],
+  ...(atlasJP || atlasFR || atlasDE ? {} : atlasUS ? {parks:['国家公园','NATIONAL PARKS','美国国家公园']} :
     {autonomy:atlasUK ? ['权力下放','DEVOLUTION','英国组成国与权力下放'] : ['民族自治','AUTONOMY','民族自治地方分布']}),
   universities:['大学分布','UNIVERSITIES',nationalTitle('高校分布')],
   railway:['铁路网络','RAILWAY',nationalTitle('主要铁路网')],
@@ -36,7 +36,7 @@ const themes = {
   roads:['公路网络','HIGHWAYS',nationalTitle('主要公路网')]
   } : {})
 };
-const autonomyCategories = atlasJP || atlasFR ? [] : atlasUK ? [
+const autonomyCategories = atlasJP || atlasFR || atlasDE ? [] : atlasUK ? [
   {name:'苏格兰议会',layer:0,suffix:/^苏格兰$/,color:'#547b6c'},
   {name:'威尔士议会',layer:0,suffix:/^威尔士$/,color:'#ad724e'},
   {name:'北爱尔兰议会',layer:0,suffix:/^北爱尔兰$/,color:'#72618e'},
@@ -121,6 +121,29 @@ const terrainNames = (historyParam === 'song-1208' || historyParam === 'song-111
   ['lake','洪泽湖',2.6,[118.71,33.29]],['lake','太湖',2.6,[120.15,31.21]],
   ['lake','巴尔喀什湖',1.2,[75.1,46.3]],['lake','库苏古尔湖',2,[100.65,51.1]],
   ['lake','咸海',2,[60,45]]
+] : atlasDE ? [
+  ['land',['阿尔卑斯山脉','Alpen'],1,[11.1,47.42]],
+  ['land',['楚格峰','Zugspitze'],1.65,[10.985,47.421]],
+  ['land',['黑森林','Schwarzwald'],1,[8.15,48.15]],
+  ['land',['哈尔茨山','Harz'],1.2,[10.62,51.78]],
+  ['land',['巴伐利亚林山','Bayerischer Wald'],1.3,[13.15,49.05]],
+  ['land',['图林根林山','Thüringer Wald'],1.35,[10.75,50.70]],
+  ['land',['埃菲尔山','Eifel'],1.4,[6.70,50.35]],
+  ['land',['厄尔士山脉','Erzgebirge'],1.35,[13.10,50.55]],
+  ['land',['施瓦本汝拉山','Schwäbische Alb'],1.5,[9.45,48.42]],
+  ['land',['北德平原','Norddeutsches Tiefland'],1.1,[10.2,53.1]],
+  ['river',['莱茵河','Rhein'],1,[7.60,50.35],[6.75,51.35],[8.35,49.25]],
+  ['river',['易北河','Elbe'],1,[11.65,52.20],[9.85,53.55],[13.70,51.08]],
+  ['river',['多瑙河','Donau'],1,[11.45,48.75],[12.50,48.85]],
+  ['river',['威悉河','Weser'],1.2,[9.15,52.65]],
+  ['river',['美因河','Main'],1.2,[9.90,49.82]],
+  ['river',['摩泽尔河','Mosel'],1.4,[7.10,50.00]],
+  ['river',['奥得河','Oder'],1.2,[14.55,52.45]],
+  ['river',['内卡河','Neckar'],1.5,[9.18,49.12]],
+  ['river',['伊萨尔河','Isar'],1.5,[11.65,48.35]],
+  ['lake',['博登湖','Bodensee'],1.1,[9.38,47.62]],
+  ['lake',['米里茨湖','Müritz'],1.5,[12.68,53.42]],
+  ['lake',['基姆湖','Chiemsee'],1.6,[12.46,47.88]]
 ] : atlasFR ? [
   ['land',['阿尔卑斯山脉','Alpes'],1,[6.58,45.04]],
   ['land',['勃朗峰','Mont Blanc'],1.65,[6.865,45.832]],
@@ -368,21 +391,21 @@ const indicators = {
 const statistics = {
   gdp:{
     index:0,
-    unit:atlasFR ? '亿欧元' : atlasJP ? '亿日元' : atlasUS ? '亿美元' : atlasUK ? '亿英镑' : '亿元',
-    breaks:atlasFR ? [700,1200,2200,4000] : atlasJP ? [50000,100000,200000,500000] :
+    unit:atlasFR || atlasDE ? '亿欧元' : atlasJP ? '亿日元' : atlasUS ? '亿美元' : atlasUK ? '亿英镑' : '亿元',
+    breaks:atlasDE ? [800,1500,3000,6000] : atlasFR ? [700,1200,2200,4000] : atlasJP ? [50000,100000,200000,500000] :
       atlasUS ? [1500,3500,7000,12000] : atlasUK ? [350,750,1500,4000] : [10000,30000,60000,100000],
-    cityBreaks:atlasFR ? [75,150,300,600,1000] : atlasUS ? [10,40,125,600] :
+    cityBreaks:atlasDE ? [30,60,100,200,500] : atlasFR ? [75,150,300,600,1000] : atlasUS ? [10,40,125,600] :
       atlasUK ? [20,50,100,400] : [1000,3000,6000,12000],
-    cityColors:atlasFR ? ['#f4e7b6','#e5c581','#d59a56','#bb6d40','#98482e','#6d2e27'] : null,
+    cityColors:atlasFR || atlasDE ? ['#f4e7b6','#e5c581','#d59a56','#bb6d40','#98482e','#6d2e27'] : null,
     colors:['#efe0ac','#deba83','#c48a5d','#a35d43','#763d35']
   },
   population:{
     index:1,
     unit:'万人',
-    breaks:atlasFR ? [70,200,450,750] : atlasJP ? [100,200,400,800] :
+    breaks:atlasDE ? [150,300,600,1000] : atlasFR ? [70,200,450,750] : atlasJP ? [100,200,400,800] :
       atlasUS ? [200,500,1000,2000] : atlasUK ? [200,400,550,1000] : [1000,3000,6000,10000],
     cityBreaks:[100,300,600,1000],
-    breaksByLevel:atlasJP ? {2:[.5,1,2.5,6,15]} : atlasFR ? {1:[25,40,60,90,130],2:[5,8,12,20,40]} :
+    breaksByLevel:atlasDE ? {2:[8,13,20,35,65]} : atlasJP ? {2:[.5,1,2.5,6,15]} : atlasFR ? {1:[25,40,60,90,130],2:[5,8,12,20,40]} :
       atlasUK ? {1:[450,550,600,700,850],2:[8,12,17,25,40]} :
         atlasUS ? {1:[1,2.5,5,12,35],2:[.05,.15,.4,1,3]} : {},
     levelColors:['#efedbc','#cddc9e','#9dbe82','#6c9c6b','#3f7653','#214f3d'],

@@ -95,6 +95,8 @@
 <p>铁路和公路由 2026 年 11 月 24 日 Geofabrik 的英国及爱尔兰地区 OpenStreetMap 快照整理。铁路分为高速、常规客货和已标记货运线路，收录 725 组线路与 2,822 个邻近站点记录。沿线站点按轨道距离匹配，作为地理参照。公路收录 69 个高速公路编号（含 A(M)）和 1,363 个主要 A 级公路编号。线条经制图简化，线路覆盖随 OSM 标注而变。 <a href="https://download.geofabrik.de/europe/great-britain.html">大不列颠快照</a> · <a href="https://download.geofabrik.de/europe/ireland-and-northern-ireland.html">爱尔兰及北爱尔兰快照</a> · <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors（ODbL）</a></p>
 <h3 id="uk-aviation">民航机场</h3>
 <p>英国地图收录 53 座定期客运机场，按 CAA 2025 年航站楼旅客人次分档。41 座机场有 CAA 2025 年定期客运航线记录，线条连接图内机场，图外目的地列在详情。统计反映该年度实际有定期客运记录的航点，最新执飞信息以航空公司为准。 <a href="https://www.caa.co.uk/data-and-analysis/uk-aviation-market/airports/uk-airport-data/uk-airport-data-2025/annual-2025/">英国 CAA，表 09、12.1 和 12.2</a> · <a href="https://airportmiles.com/data">机场坐标（CC0）</a></p>
+<h2 id="de-data">德国图集的数据口径</h2>
+<p>德国行政边界采用欧盟统计局 GISCO NUTS 2021（1:300 万比例尺），包含 16 个联邦州（含柏林、汉堡、不来梅三个州级市，其余 13 州标示州府 ▣）及 401 个县与非县辖市（Kreise und kreisfreie Städte）。GDP 与常住人口均采用欧盟统计局（Eurostat）最新 NUTS-1/NUTS-3 统计数据（2024 年当年价 GDP 与 2025 年常住人口）；山川地势结合 Mapzen 7 级高程与 Natural Earth 10m 水系；铁路、公路与机场整合自 Natural Earth、德国高铁 ICE 干线走廊与公开客运航线；大学分布收录德国全部 11 所精英大学、TU9 理工联盟、U15 及各州重点高校。<a href="https://ec.europa.eu/eurostat/web/gisco/geodata/statistical-units/territorial-units-statistics" target="_blank" rel="noopener">Eurostat GISCO</a></p>
 <h2 id="us-data">美国图集的数据口径</h2>
 <p>行政图覆盖 50 州、哥伦比亚特区以及 3,144 个县及同级辖区，含路易斯安那州堂区、阿拉斯加自治市镇和人口普查区、康涅狄格规划区及独立市。各层级支持中英文和 FIPS 搜索。全图、阿拉斯加与夏威夷可分别定位。 <a href="https://www.census.gov/geographies/mapping-files/time-series/geo/cartographic-boundary.2025.html">人口普查局 2025 年县和市镇矢量边界</a></p>
 <p>州和县级采用 BEA 的 2024 年现价 GDP 与年中人口。3,091 个县及同级辖区有独立的 BEA 统计值。新增的 7 个弗吉尼亚独立市使用人口普查局 2024 年人口估计。BEA 合并统计造成的缺项用灰色标示。 <a href="https://www.bea.gov/data/gdp/gdp-county-metro-and-other-areas">BEA 地方 GDP</a> · <a href="https://www.bea.gov/data/income-saving/personal-income-county-metro-and-other-areas">BEA 年中人口</a></p>
@@ -141,5 +143,5 @@ const params = new URLSearchParams(location.search);
 const country = params.get("country");
 const history = params.get("history");
 if (["qin-210bc","whan-7bc","han-140","sanguo-262","jin-281","dongjin-382","qiwei-497","sui-612","tang-741","song-1111","song-1208","yuan-1330","ming-1582","qing-1820"].includes(history)) document.getElementById("atlasBack").href = "./?history="+history;
-else if (["fr","jp","uk","us"].includes(country)) document.getElementById("atlasBack").href = "./?country="+country+"&lang=zh";
+else if (["de","fr","jp","uk","us"].includes(country)) document.getElementById("atlasBack").href = "./?country="+country+"&lang=zh";
 </script></body></html>

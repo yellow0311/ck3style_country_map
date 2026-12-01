@@ -1,5 +1,5 @@
 const universityLayer = (() => {
-  const categories = new Map(atlasFR ? [['public','公立'],['private','私立'],['engineering','工程师学院']] : atlasJP ? [['national','国立'],['public','公立'],['private','私立']] : atlasUS ? [
+  const categories = new Map(atlasDE ? [['excellence','精英大学'],['tu9','TU9 理工'],['public','公立'],['private','私立']] : atlasFR ? [['public','公立'],['private','私立'],['engineering','工程师学院']] : atlasJP ? [['national','国立'],['public','公立'],['private','私立']] : atlasUS ? [
     ['public','公立'],['nonprofit','私立非营利'],['landgrant','赠地院校'],
     ['hbcu','历史悠久黑人院校'],['tribal','部落院校']
   ] : atlasUK ? [
@@ -28,8 +28,8 @@ const universityLayer = (() => {
     const count = failed ? '院校数据载入失败' : data ? ui('{n} 所院校',{n:matched}) : '正在载入院校…';
     return '<div class="theme-filters" role="group" aria-label="院校类别">'+controls+'</div>'+
       '<p data-university-total role="status">'+count+'</p>'+
-      '<p>未选时显示全部，多选时显示符合任一标签的院校。放大后展开校徽，点选标记查看所在'+(atlasFR ? '行政专区' : atlasJP ? '市区町村' : atlasUS ? '县级辖区' : atlasUK ? '地方辖区' : '城市')+'的院校名单。</p>'+
-      '<p><a href="'+atlasNotes(atlasFR ? 'fr-universities' : atlasJP ? 'jp-universities' : atlasUS ? 'us-universities' : atlasUK ? 'uk-universities' : 'university-data')+'">覆盖范围和来源 ↗</a></p>';
+      '<p>未选时显示全部，多选时显示符合任一标签的院校。放大后展开校徽，点选标记查看所在'+(atlasDE ? '县或非县辖市' : atlasFR ? '行政专区' : atlasJP ? '市区町村' : atlasUS ? '县级辖区' : atlasUK ? '地方辖区' : '城市')+'的院校名单。</p>'+
+      '<p><a href="'+atlasNotes(atlasDE ? 'de-data' : atlasFR ? 'fr-universities' : atlasJP ? 'jp-universities' : atlasUS ? 'us-universities' : atlasUK ? 'uk-universities' : 'university-data')+'">覆盖范围和来源 ↗</a></p>';
   }
 
   function load() {

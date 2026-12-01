@@ -1,8 +1,8 @@
 const railwayLayer = (() => {
   const groups = {
-    passenger:{label:atlasFR ? '高速铁路（TGV）' : atlasJP ? '新干线' : atlasUS ? '东北走廊阿西乐（Acela）' : atlasUK ? '高速铁路（HS1 等）' : '高铁与客运专线',color:'#a13e37',dash:[],width:2.3},
-    mixed:{label:atlasFR ? '常规铁路' : atlasJP ? '常规铁路、地铁与有轨电车' : atlasUS ? '城际与长途客运线' : '普速客货干线',color:'#406d80',dash:[],width:1.65},
-    ...(atlasUS || atlasJP || atlasFR ? {} : {freight:{label:'重点货运线',color:'#90621d',dash:[5,3],width:2.1}})
+    passenger:{label:atlasDE ? '高速铁路（ICE）' : atlasFR ? '高速铁路（TGV）' : atlasJP ? '新干线' : atlasUS ? '东北走廊阿西乐（Acela）' : atlasUK ? '高速铁路（HS1 等）' : '高铁与客运专线',color:'#a13e37',dash:[],width:2.3},
+    mixed:{label:atlasDE || atlasFR ? '常规铁路' : atlasJP ? '常规铁路、地铁与有轨电车' : atlasUS ? '城际与长途客运线' : '普速客货干线',color:'#406d80',dash:[],width:1.65},
+    ...(atlasUS || atlasJP || atlasFR || atlasDE ? {} : {freight:{label:'重点货运线',color:'#90621d',dash:[5,3],width:2.1}})
   };
   const enabled = new Set([...Object.keys(groups),'stations']);
   let lines = [];
@@ -18,10 +18,10 @@ const railwayLayer = (() => {
     return '<div class="theme-filters" role="group" aria-label="铁路类型">'+
       Object.entries(groups).map(([key,{color,dash,label}]) => checkbox(key,
         '<i class="rail-sample'+(dash.length ? ' rail-dashed' : '')+'" style="color:'+color+'"></i>',label)).join('')+
-      checkbox('stations','<i class="rail-dot"></i><i class="rail-square"></i>',(atlasJP || atlasFR ? '车站' : '客站与货运节点'))+'</div>'+
+      checkbox('stations','<i class="rail-dot"></i><i class="rail-square"></i>',(atlasJP || atlasFR || atlasDE ? '车站' : '客站与货运节点'))+'</div>'+
       (failed ? '<p role="status">铁路数据载入失败</p>' : loaded
         ? '<p>'+ui(atlasJP ? '{lines} 条线路 · {stations} 个车站' : '{lines} 条线路 · {stations} 个主要车站',{lines:lines.length,stations:stations.length})+'</p>' : '<p role="status">正在载入铁路…</p>')+
-      '<p>点选线路查看'+(atlasCN || atlasJP ? '沿途车站' : '邻近车站')+'。</p><p><a href="'+atlasNotes(atlasFR ? 'fr-transport' : atlasJP ? 'jp-transport' : atlasUS ? 'us-transport' : atlasUK ? 'uk-transport' : 'railway-data')+'">铁路数据来源 ↗</a></p>';
+      '<p>点选线路查看'+(atlasCN || atlasJP ? '沿途车站' : '邻近车站')+'。</p><p><a href="'+atlasNotes(atlasDE ? 'de-data' : atlasFR ? 'fr-transport' : atlasJP ? 'jp-transport' : atlasUS ? 'us-transport' : atlasUK ? 'uk-transport' : 'railway-data')+'">铁路数据来源 ↗</a></p>';
   }
 
   function load() {
@@ -176,7 +176,7 @@ const railwayLayer = (() => {
     source.href = item.source || 'https://www.openstreetmap.org/'+(item.osmType || 'relation')+'/'+(item.osmId || item.id);
     source.target = '_blank';
     source.rel = 'noopener';
-    source.textContent = item.source ? ui(atlasFR ? '法国国家铁路公司 ↗' : atlasJP ? '日本国土交通省 ↗' : 'Amtrak 或美国运输统计局 ↗') : 'OpenStreetMap ↗';
+    source.textContent = item.source ? ui(atlasDE ? 'Natural Earth / 德国铁路 ↗' : atlasFR ? '法国国家铁路公司 ↗' : atlasJP ? '日本国土交通省 ↗' : 'Amtrak 或美国运输统计局 ↗') : 'OpenStreetMap ↗';
     content.replaceChildren(links,source);
     content.hidden = false;
   }

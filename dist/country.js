@@ -1,4 +1,13 @@
 const atlasCountries = {
+ de:{
+  name:'德国',originalName:'Deutschland',shortName:'DE',originalLocale:'de-DE',languageName:'Deutsch',
+  capital:{name:'柏林',original:'Berlin',coordinates:[13.4050,52.5200]},
+  notes:'de-data',west:5.5,north:55.3,lonScale:68,latScale:108,
+  viewWidth:700,viewHeight:880,center:[350,440],
+  geometryVersion:'de-v3',
+  levels:['联邦州','','县与非县辖市'],
+  search:'搜索联邦州、县、非县辖市或 NUTS 代码'
+ },
  fr:{
   name:'法国',originalName:'France',shortName:'FR',originalLocale:'fr-FR',languageName:'Français',
   capital:{name:'巴黎',original:'Paris',coordinates:[2.3522,48.8566]},
@@ -260,6 +269,7 @@ const atlasUK = countryCode === 'uk';
 const atlasUS = countryCode === 'us';
 const atlasJP = countryCode === 'jp';
 const atlasFR = countryCode === 'fr';
+const atlasDE = countryCode === 'de';
 const atlasCN = countryCode === 'cn' && !atlasHistory;
 const atlasData = file => 'data/'+(atlasHistory ? historyParam+'/' : atlasCN ? '' : countryCode+'/')+file;
 const project = (lon,lat) => [((atlasUS && lon > 0 ? lon-360 : lon)-atlasCountry.west)*atlasCountry.lonScale,(atlasCountry.north-lat)*atlasCountry.latScale];
@@ -295,7 +305,13 @@ const frSources = {
   populationMayotte:'https://www.insee.fr/fr/statistiques/9021428',
   railway:'https://ressources.data.sncf.com/explore/dataset/lignes-lgv-et-par-ecartement/'
 };
-const atlasStatSources = atlasFR ? frSources : atlasJP ? jpSources : atlasUS ? usSources : ukSources;
+const deSources = {
+  boundary:'https://ec.europa.eu/eurostat/web/gisco/geodata/statistical-units/territorial-units-statistics',
+  gdp:'https://ec.europa.eu/eurostat/databrowser/view/nama_10r_3gdp/default/table',
+  population:'https://ec.europa.eu/eurostat/databrowser/view/demo_r_pjangrp3/default/table',
+  railway:'https://www.naturalearthdata.com/downloads/10m-cultural-vectors/railroads/'
+};
+const atlasStatSources = atlasDE ? deSources : atlasFR ? frSources : atlasJP ? jpSources : atlasUS ? usSources : ukSources;
 const frRegions = [
   {id:'metropolitan',label:'法国本土',zoom:1},
   {id:'guadeloupe',label:'瓜德罗普',lon:-61.53,lat:16.23,zoom:12},

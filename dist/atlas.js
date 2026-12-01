@@ -13,6 +13,12 @@ const provinceColors = {
     '540000':'#989fbc', '610000':'#738953', '620000':'#6685a9', '630000':'#87a66a', '640000':'#ba926d',
     '650000':'#c17d6c', '710000':'#a77765', '810000':'#cdb595', '820000':'#8f629d',
   },
+  de: {
+    'DE1':'#72a087', 'DE2':'#8ab0cd', 'DE3':'#b75b52', 'DE4':'#d3a640',
+    'DE5':'#c083a1', 'DE6':'#ab596f', 'DE7':'#c46f4f', 'DE8':'#4c878c',
+    'DE9':'#a2a863', 'DEA':'#80628f', 'DEB':'#d1b17c', 'DEC':'#684a79',
+    'DED':'#899954', 'DEE':'#9a94bd', 'DEF':'#bd8650', 'DEG':'#cb8773',
+  },
   fr: {
     '01':'#cb8773', '02':'#829bab', '03':'#72a087', '04':'#c083a1', '06':'#9a94bd',
     '11':'#8ab0cd', '24':'#d3a640', '27':'#3e7462', '28':'#ab596f', '32':'#d1b17c',
@@ -52,7 +58,7 @@ const levelNames = atlasCountry.levels.map(uiLabel => ui(uiLabel));
 const routeTier = Boolean(atlasHistory?.routeTier);
 const prefectureLayer = routeTier ? 2 : 1;
 const countyLayer = prefectureLayer+1;
-const districtLevelNames = atlasUS || atlasJP || atlasFR ? {} : atlasUK ? {
+const districtLevelNames = atlasUS || atlasJP || atlasFR || atlasDE ? {} : atlasUK ? {
   S92000003:'议会辖区',W92000004:'主要辖区',N92000002:'地方政府区'
 } : {
   '110000':'区级', '120000':'区级', '310000':'区级', '500000':'区县级',
@@ -76,7 +82,7 @@ const chinaProvinceCapitals = {
 const tooltip = byId('tooltip');
 const number = new Intl.NumberFormat(atlasLocale,{maximumFractionDigits:atlasJP ? 4 : 3});
 const transportLayers = {railway:railwayLayer,airports:airportLayer,roads:roadLayer,...(atlasUS ? {parks:parkLayer} : {})};
-const transportScope = {railway:'主要线路与车站',airports:'运输机场与直飞航线',roads:atlasJP || atlasFR ? '高速公路与主要国道' : atlasUS ? '州际公路与主要美国国道' : atlasUK ? '高速公路与 A 级公路' : '国家高速与普通国道',parks:'国家公园及相连保护区'};
+const transportScope = {railway:'主要线路与车站',airports:'运输机场与直飞航线',roads:atlasJP || atlasFR || atlasDE ? '高速公路与主要国道' : atlasUS ? '州际公路与主要美国国道' : atlasUK ? '高速公路与 A 级公路' : '国家高速与普通国道',parks:'国家公园及相连保护区'};
 const terrainView = new AtlasTerrain(byId('terrainSurface'),redraw);
 let waterFeatures = [];
 let layers = levelNames.map(() => []);
@@ -155,7 +161,7 @@ if (showOriginal) {
   document.querySelector('.brand h1').textContent = 'Shanhe Atlas';
   document.querySelector('.brand .latin').hidden = true;
 }
-if (countryCode === 'cn' || showOriginal || atlasJP || atlasFR) {
+if (countryCode === 'cn' || showOriginal || atlasJP || atlasFR || atlasDE) {
   document.querySelector('.titleplate').append(document.querySelector('.mobile-legend'));
 }
 const countryButtons = [];
@@ -163,8 +169,8 @@ for (const code of ['cn',...Object.keys(atlasCountries).filter(code => code !== 
   const config = atlasCountries[code];
   const link = document.createElement('a');
   link.dataset.country = code;
-  link.textContent = showOriginal && !atlasJP && !atlasFR ? config.shortName || config.originalName : ui(config.name);
-  link.title = atlasJP || atlasFR ? ui(config.name) : countryName(config);
+  link.textContent = showOriginal && !atlasJP && !atlasFR && !atlasDE ? config.shortName || config.originalName : ui(config.name);
+  link.title = atlasJP || atlasFR || atlasDE ? ui(config.name) : countryName(config);
   if (code === countryCode) link.setAttribute('aria-current','page');
   byId('countrySwitch').append(link);
   countryButtons.push(link);
@@ -249,7 +255,7 @@ for (const [key,[label,english]] of Object.entries(themes)) {
   const button = document.createElement('button');
   button.className = 'theme';
   button.dataset.theme = key;
-  button.innerHTML = svgIcon(key)+'<span><strong>'+ui(label)+'</strong>'+(showOriginal || atlasJP || atlasFR ? '' : '<small>'+english+'</small>')+'</span>';
+  button.innerHTML = svgIcon(key)+'<span><strong>'+ui(label)+'</strong>'+(showOriginal || atlasJP || atlasFR || atlasDE ? '' : '<small>'+english+'</small>')+'</span>';
   button.onclick = () => setTheme(key);
   byId('themes').append(button);
 }
@@ -299,6 +305,7 @@ function restoreLanguageView() {
   if (bookmark.selection) select(records.get(bookmark.selection) || null);
 }
 function cityMetricYear(id,index) {
+  if (atlasDE) return localStatistics[id]?.[index+2] ?? (index === 0 ? 2024 : 2025);
   if (atlasFR) return localStatistics[id]?.[index+2] ?? (index === 1 || mode>0 ? 2023 : 2024);
   if (atlasUS && index === 1) return records.get(id)?.populationYear ??
     (!id && mode === 2 ? (focusedProvince?.id === '15' ? 2020 : 2025) : 2024);
@@ -351,10 +358,10 @@ function metricLegend(key) {
   const figures = statistics[key];
   const city = usesCityMetrics();
   const scale = city ? metricScale(key,focusedProvince) : figures;
-  const scope = !atlasCN ? (city ? (focusedCity || focusedProvince)?.n || levelNames[mode] : atlasFR ? '18 个大区' : atlasJP ? '47 个都道府县' : atlasUS ? '50 州与哥伦比亚特区' : '英国四个组成国') :
+  const scope = !atlasCN ? (city ? (focusedCity || focusedProvince)?.n || levelNames[mode] : atlasDE ? '16 个联邦州' : atlasFR ? '18 个大区' : atlasJP ? '47 个都道府县' : atlasUS ? '50 州与哥伦比亚特区' : '英国四个组成国') :
     city ? focusedProvince?.n || '全国地级' : '大陆 31 个省级地区';
   let legend = '<p>'+(atlasJP && key === 'gdp' ? ui('{year} 财年',{year:cityMetricYear('',figures.index)}) : city ? scale.yearLabel : ui('{year} 年',{year:cityMetricYear('',figures.index)}))+' · '+ui(scope)+'<br>'+ui(figures.unit)+
-    ' · '+ui(key === 'gdp' ? '当年价' : atlasFR ? '基准人口' : atlasJP || (usLocal && focusedProvince?.id === '15') ? '全国人口普查' : !atlasCN ? '年中常住' : '年末常住')+'</p>';
+    ' · '+ui(key === 'gdp' ? '当年价' : atlasDE ? '年初常住' : atlasFR ? '基准人口' : atlasJP || (usLocal && focusedProvince?.id === '15') ? '全国人口普查' : !atlasCN ? '年中常住' : '年末常住')+'</p>';
   legend += scale.colors.map((color,i) => {
     const low = scale.breaks[i-1] ?? scale.minimum;
     const high = scale.breaks[i];
@@ -367,7 +374,7 @@ function metricLegend(key) {
   const statSource = atlasFR && key === 'gdp' && city ? frSources.gdpDepartment :
     atlasUK && key === 'gdp' && mode < 2 ? ukSources.gdpRegional : usLocal ?
       (focusedProvince?.id === '15' ? usSources.hawaiiPopulation : usSources.localPopulation) : atlasStatSources[key];
-  legend += !atlasCN ? '<p><a href="'+statSource+'">'+ui(atlasFR ? key === 'gdp' && city ? '欧盟统计局' : '法国国家统计与经济研究所' : atlasJP ? key === 'gdp' ? '日本内阁府' : '日本总务省统计局' : atlasUS ? usLocal ? '美国人口普查局' : '美国经济分析局（BEA）' : '英国国家统计局（ONS）')+' ↗</a></p>' :
+  legend += !atlasCN ? '<p><a href="'+statSource+'">'+ui(atlasDE ? '欧盟统计局（Eurostat）' : atlasFR ? key === 'gdp' && city ? '欧盟统计局' : '法国国家统计与经济研究所' : atlasJP ? key === 'gdp' ? '日本内阁府' : '日本总务省统计局' : atlasUS ? usLocal ? '美国人口普查局' : '美国经济分析局（BEA）' : '英国国家统计局（ONS）')+' ↗</a></p>' :
     city ? '<p>点选地区查看数值和来源。</p>' :
     '<p><a href="'+statsSource+'" target="_blank" rel="noopener">《2025 甘肃统计提要》↗</a></p>';
   if (atlasFR && key === 'gdp' && mode === 2) legend += '<p>'+ui('行政专区暂无同口径 GDP 数据。')+'</p>';
@@ -403,6 +410,7 @@ function administrativeLegend() {
   }
   const township = townshipGroups.get(focusedCity?.id);
   const local = districtLevelNames[focusedProvince?.id];
+  if (atlasDE) return '<div class="legendrow"><i class="line"></i>'+ui('联邦州边界')+'</div><div class="legendrow"><i class="line county"></i>'+ui('县与非县辖市边界')+'</div><div class="legendrow">'+provCapIcon+ui('州府')+'</div>';
   if (atlasFR) return ['大区边界','省界','行政专区边界'].map((label,i) =>
     '<div class="legendrow"><i class="line '+['','city','county'][i]+'"></i>'+label+'</div>').join('');
   if (atlasJP) return '<div class="legendrow"><i class="line"></i>都道府县边界</div><div class="legendrow"><i class="line county"></i>市区町村边界</div>';
@@ -518,7 +526,7 @@ function setTheme(key) {
     legend += Object.values(terrainNameStyles).map(({label,color}) => swatch(label,color)).join('');
     if (atlasFR) legend += '<p>'+ui('高程覆盖法国本土与科西嘉岛。')+'</p>';
     if (atlasHistory?.terrainNote) legend += '<p>'+atlasHistory.terrainNote+'</p>';
-    legend += '<p>放大查看更多自然地名。</p><p><a href="'+atlasNotes(atlasHistory ? atlasCountry.notes : atlasFR ? 'fr-terrain' : atlasJP ? 'jp-terrain' : atlasUS ? 'us-terrain' : atlasUK ? 'uk-terrain' : 'terrain-data')+'">地形与水系来源 ↗</a></p>';
+    legend += '<p>放大查看更多自然地名。</p><p><a href="'+atlasNotes(atlasHistory ? atlasCountry.notes : atlasDE ? 'de-data' : atlasFR ? 'fr-terrain' : atlasJP ? 'jp-terrain' : atlasUS ? 'us-terrain' : atlasUK ? 'uk-terrain' : 'terrain-data')+'">地形与水系来源 ↗</a></p>';
   } else if (key === 'food') {
     legend = swatch('辛香风味示例','#a94536')+swatch('沿海及江南风味示例','#548465')+swatch('其他地方风味示例','#a37c40')+'<p>点选图标查看代表食物。</p>';
   }
@@ -672,7 +680,7 @@ function updateLevel() {
     return;
   }
   if (university) {
-    byId('plateLevel').textContent = scope+' · '+ui(mode || focusedProvince ? (atlasFR ? '按行政区展示' : atlasJP ? '按市区町村展示' : atlasUS ? '按县展示' : atlasUK ? '地方辖区统计' : '地级统计') : (atlasFR ? '按大区汇总' : atlasJP ? '按都道府县汇总' : atlasUS ? '按州汇总' : atlasUK ? '组成国汇总' : '省级汇总'));
+    byId('plateLevel').textContent = scope+' · '+ui(mode || focusedProvince ? (atlasDE ? '按县市展示' : atlasFR ? '按行政区展示' : atlasJP ? '按市区町村展示' : atlasUS ? '按县展示' : atlasUK ? '地方辖区统计' : '地级统计') : (atlasDE ? '按联邦州汇总' : atlasFR ? '按大区汇总' : atlasJP ? '按都道府县汇总' : atlasUS ? '按州汇总' : atlasUK ? '组成国汇总' : '省级汇总'));
     return;
   }
   if (transportScope[theme]) {
@@ -1129,6 +1137,8 @@ function drawLabels(bounds,weights,now) {
   if (atlasHistory) {
     const seatHost = routeTier ? focusedRoute : focusedProvince;
     if (seatHost?.capital) provSeat = seatHost.capital;
+  } else if (atlasDE && focusedProvince?.capital) {
+    provSeat = focusedProvince.capital;
   } else if (atlasCN && focusedProvince && chinaProvinceCapitals[focusedProvince.id]) {
     const [n,lon,lat] = chinaProvinceCapitals[focusedProvince.id];
     const capCity = layers[1].find(c => c.p === focusedProvince.id && c.n === n);
@@ -1639,12 +1649,13 @@ function select(region) {
     byId('crumb').textContent = (parents.length ? parents.join(' / ')+' · ' : '')+(ui(region.type) || levelNames[region.layer]);
     byId('detailText').textContent = [!atlasJP && !atlasFR && sourceName(region) !== region.n ? sourceName(region) : null,
       ui(atlasJP ? '{year} 财年' : '{year} 年',{year:cityMetricYear(region.id,0)})+' GDP　'+value(gdp,statistics.gdp.unit),
-      ui(atlasFR ? '{year} 年基准人口' : atlasJP ? '{year} 年人口普查' : '{year} 年年中人口',{year:cityMetricYear(region.id,1)})+'　'+value(population,'万人'),
+      ui(atlasDE ? '{year} 年常住人口' : atlasFR ? '{year} 年基准人口' : atlasJP ? '{year} 年人口普查' : '{year} 年年中人口',{year:cityMetricYear(region.id,1)})+'　'+value(population,'万人'),
       region.statCode ? ui('来源统计沿用调整前区界')+' · '+region.statCode : null,
-      atlasJP || atlasFR ? ui('行政区代码')+'　'+(region.code || region.id) : (atlasUS ? 'FIPS' : 'ONS')+(showOriginal ? ' code · ' : ' 编码　')+region.id].filter(Boolean).join('\n');
+      atlasDE ? 'NUTS '+(showOriginal ? 'Code · ' : '代码　')+(region.code || region.id) : atlasJP || atlasFR ? ui('行政区代码')+'　'+(region.code || region.id) : (atlasUS ? 'FIPS' : 'ONS')+(showOriginal ? ' code · ' : ' 编码　')+region.id].filter(Boolean).join('\n');
     if (atlasFR && ['01','D971'].includes(region.id)) byId('detailText').textContent += '\n'+ui('瓜德罗普 GDP 按来源口径含法属圣马丁。');
     const statLabel = atlasUS ? 'BEA' : 'ONS';
-    if (atlasFR) addSources([[ui(region.layer === 0 ? '法国国家统计与经济研究所' : '欧盟统计局')+' · GDP',region.layer === 0 ? frSources.gdp : frSources.gdpDepartment],
+    if (atlasDE) addSources([[ui('欧盟统计局（Eurostat）')+' · GDP',deSources.gdp],[ui('欧盟统计局（Eurostat）')+' · '+ui('常住人口'),deSources.population],[ui('行政边界'),deSources.boundary]]);
+    else if (atlasFR) addSources([[ui(region.layer === 0 ? '法国国家统计与经济研究所' : '欧盟统计局')+' · GDP',region.layer === 0 ? frSources.gdp : frSources.gdpDepartment],
       [ui('基准人口'),['06','D976'].includes(region.id) ? frSources.populationMayotte : frSources.population],[ui('行政边界'),frSources.boundary]]);
     else if (atlasJP) addSources([[ui('日本内阁府')+' · GDP',jpSources.gdp],[ui('全国人口普查'),jpSources.population],[ui('行政边界'),jpSources.boundary]]);
     else addSources([[statLabel+' · GDP',atlasUK && region.layer !== 2 ? ukSources.gdpRegional : atlasStatSources.gdp],

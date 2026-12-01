@@ -4,7 +4,7 @@
   const status = byId('placeSearchStatus');
   const form = input.form;
   const collator = new Intl.Collator(atlasLocale);
-  const normalize = text => text.normalize(atlasFR || atlasUS ? 'NFKD' : 'NFKC').toLowerCase().replace(/[^\p{L}\p{N}]/gu,'');
+  const normalize = text => text.normalize(atlasDE || atlasFR || atlasUS ? 'NFKD' : 'NFKC').toLowerCase().replace(/[^\p{L}\p{N}]/gu,'');
   const shortNames = {
     '150000':'内蒙古', '450000':'广西', '540000':'西藏', '640000':'宁夏', '650000':'新疆',
     '810000':'香港', '820000':'澳门'
